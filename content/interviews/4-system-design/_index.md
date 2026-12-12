@@ -8,6 +8,8 @@ insert_anchor_links = "right"
 
 Mastering System Design for Technical Interviews
 
+> **Start here:** **[System Design Must Know](@/interviews/4-system-design/0_system_design_must_know.md)** — interactive prep covering core distributed-systems concepts, architecture diagrams, a live capacity estimator, and 10 scenario practice questions with feedback.
+
 System design questions are pivotal in technical interviews, directly influencing how interviewers evaluate and rank candidates for senior engineering roles. However, many engineers underestimate the difficulty of system design and rely on insufficient resources that often provide misleading guidance. 
 
 In my experience, both free and paid system design trainings frequently miss the mark on adequately preparing candidates. Therefore, in this blog, I will walk through solutions to common system design interview questions, sharing the approach and techniques I've found most effective.
