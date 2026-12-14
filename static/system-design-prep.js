@@ -411,9 +411,9 @@
         },
         {
           id: "c",
-          text: "Push every image to every CDN PoP manually before an article can be published.",
+          text: "Pre-push every article image to every CDN edge PoP before publishing.",
           rationale:
-            "Push CDNs waste edge storage on cold long-tail articles and slow down publishing; pull CDNs automatically cache hot election content on demand."
+            "Standard cloud CDNs (CloudFront, Cloudflare, Fastly) are pull CDNs and don't even expose a push mode; push CDNs (like Netflix Open Connect) only make sense for huge predictable catalogs, not long-tail news images."
         },
         {
           id: "d",

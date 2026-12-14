@@ -9,7 +9,7 @@ show_toc = true
 interactive_prep = true
 +++
 
-A practical field guide to the core building blocks that show up in almost every senior and staff system design interview. Use the quick-jump bar below to review concepts and architecture diagrams, sanity-check numbers with the capacity estimator, or jump straight into the interactive practice lab.
+Core distributed-systems building blocks, real-world cloud tradeoffs, capacity estimation, and scenario practice questions.
 
 <div class="sd-jump-bar" aria-label="Quick navigation">
   <a href="#1-edge-load-balancing-and-rate-limiting">1. Edge &amp; Rate Limiting</a>
@@ -25,28 +25,33 @@ A practical field guide to the core building blocks that show up in almost every
 
 ## 1. Edge, Load Balancing, and Rate Limiting
 
-Every high-scale system starts by terminating traffic near the user, shedding abuse early, and routing healthy requests to stateless compute tiers.
+Public HTTP traffic typically terminates at a unified edge (DNS → CDN + WAF) before fanning out to static storage, data-plane load balancers, or control-plane API gateways, while private B2B/VPC traffic (e.g., AWS PrivateLink) enters directly via an L4 load balancer.
 
 ```mermaid
 flowchart LR
-    U[Clients] --> DNS[GeoDNS / Anycast]
-    DNS --> CDN[CDN Edge + Origin Shield]
-    CDN -->|Static / Cache Hit| OBJ[(Object Storage)]
-    CDN -->|Dynamic API| L4[L4 Load Balancer]
-    L4 --> L7[L7 API Gateway]
-    L7 --> RL[(Redis Rate Limiter)]
-    L7 --> SVC1[Stateless Service A]
-    L7 --> SVC2[Stateless Service B]
+    U[Public Clients] --> DNS[GeoDNS / Anycast]
+    DNS --> CDN[CDN Edge / CloudFront + WAF]
+    CDN -->|Static Assets| OBJ[(Object Storage)]
+    CDN -->|Data Plane HTTP| ALB[L7 Load Balancer / ALB]
+    ALB --> SVC1[Data-Plane Service A]
+    ALB --> SVC2[Data-Plane Service B]
+
+    CDN -->|Control Plane API| APIGW[L7 API Gateway]
+    APIGW --> RL[(Redis Rate Limiter)]
+    APIGW --> CP[Control-Plane / Serverless]
+
+    PRIV[PrivateLink / Internal] --> NLB[L4 Load Balancer / NLB]
+    NLB --> SVC1
 ```
 
 ### Key Building Blocks & Tradeoffs
 
-| Component | What to Say in Interviews | Core Tradeoff |
-|-----------|---------------------------|---------------|
-| **Pull vs. Push CDN** | Pull CDN caches on first miss (best for dynamic/long-tail traffic with content-hashed immutable URLs). Push CDN pre-uploads known hot assets. | Pull adds first-miss latency (mitigate with **Origin Shield**); Push wastes edge storage on cold assets. |
-| **L4 vs. L7 Load Balancer** | **L4** routes on IP/TCP port (ultra-low latency, high throughput). **L7** terminates TLS and routes on HTTP path, headers, or cookies. | Production stacks often pair L4 in front of L7 (or Envoy/NGINX) for both scale and smart routing. |
-| **Token Bucket** | Bucket holds up to \\( B \\) tokens refilled at rate \\( r \\). Allows short bursts up to \\( B \\) while bounding average rate to \\( r \\). | Best default for public APIs; implement atomically in Redis via Lua scripts. |
-| **Leaky Bucket** | Requests queue and drain at a constant rate. | Smooths downstream traffic perfectly, but rejects or delays legitimate short bursts. |
+| Component | How It Works in Practice | Core Tradeoff |
+|-----------|--------------------------|---------------|
+| **CDN (Pull vs. Push)** | Standard cloud CDNs (**CloudFront, Cloudflare, Fastly**) are strictly **pull CDNs**: you upload to origin (S3/ALB), and edge PoPs pull on first cache miss. True **push CDNs** (e.g., Netflix Open Connect, Akamai NetStorage) pre-stage large predictable files to edge storage ahead of traffic. | Pull CDNs are the default—use content-hashed immutable URLs + **Origin Shield** to collapse cold misses. Push CDNs only pay off for massive predictable catalogs/patches. |
+| **L4 vs. L7 Load Balancer** | **L7** (ALB, API Gateway, Envoy) terminates TLS and routes on HTTP path/headers/gRPC streams—use directly for most HTTP workloads. **L4** (NLB) routes on IP/TCP port for PrivateLink, static IPs, or raw TCP/UDP. | Don't stack L4 → L7 by default; only stack them for self-managed L7 fleets (e.g. Kubernetes NLB → Envoy) or AWS PrivateLink/static-IP constraints. |
+| **Token Bucket** | Bucket holds up to \\( B \\) tokens refilled at rate \\( r \\). Allows short bursts up to \\( B \\) while bounding average rate to \\( r \\). | Good default for public APIs; execute atomically in Redis via Lua scripts to avoid race conditions across gateway nodes. |
+| **Leaky Bucket** | Requests queue and drain at a constant rate. | Smooths downstream load evenly, but delays or rejects legitimate short bursts. |
 | **Sliding Window Counter** | Weighted blend of current and previous window counts. | Fixes the **2x boundary spike** of Fixed Window Counters in \\( O(1) \\) memory per key. |
 
 ---
@@ -59,9 +64,8 @@ Caching delivers the largest latency and cost win in read-heavy systems—until 
 flowchart TD
     R[Incoming Read] --> L1[L1 In-Process Cache]
     L1 -->|Miss| L2[L2 Distributed Cache / Redis]
-    L2 -->|Miss| SF{Request Coalescing / Singleflight}
-    SF -->|1 Leader Request| DB[(Primary / Read Replica)]
-    SF -->|Concurrent Callers Wait| L2
+    L2 -->|Miss| SF{In-Process Singleflight / Lock}
+    SF -->|1 Leader Fetch| DB[(Primary / Read Replica)]
     DB -->|Populate + Jittered TTL| L2
     L2 --> L1
 ```
@@ -98,17 +102,19 @@ flowchart LR
 
 ### Storage Engine Tradeoffs
 
-| Dimension | B-Tree (PostgreSQL, InnoDB) | LSM-Tree (RocksDB, Cassandra, ScyllaDB) |
-|-----------|-----------------------------|-----------------------------------------|
-| **Write path** | In-place 4KB–16KB page updates + WAL | Sequential WAL + in-memory MemTable + immutable SSTable flushes |
-| **Strength** | Fast point lookups, predictable read latency, rich secondary indexes & ACID | Massive sequential write throughput, high compression |
-| **Watch-out** | Random disk I/O and write amplification under heavy write bursts | Background **compaction** CPU/I/O spikes; point reads rely on **Bloom filters** |
+| Dimension | B-Tree (PostgreSQL, InnoDB) | LSM-Tree (RocksDB, Cassandra, ScyllaDB) | Columnar / Row Groups (DuckDB, ClickHouse, Parquet/Iceberg) |
+|-----------|-----------------------------|-----------------------------------------|-------------------------------------------------------------|
+| **Write path** | In-place 4KB–16KB page updates + WAL | Sequential WAL + in-memory MemTable + immutable SSTable flushes | Bulk batch appends into compressed column chunks with min/max zonemaps |
+| **Best for** | Balanced OLTP: point lookups, frequent single-row updates, secondary indexes, ACID | Write-heavy OLTP / KV / time-series: high-throughput ingestion, chat logs, IoT telemetry | OLAP / analytics: scanning millions–billions of rows over a few columns (`SUM`, `GROUP BY`, dashboards) |
+| **Watch-out** | Random disk I/O and write amplification under heavy write bursts | Background **compaction** CPU/I/O spikes; point reads rely on **Bloom filters** | Poor fit for high-frequency single-row updates/deletes or sub-ms OLTP point lookups |
+
+In object-storage data lakes, teams typically ingest raw append-only **JSONL/Avro** (row-oriented, easy to append and replay) and compact it into **Parquet/Iceberg** (columnar) for analytical queries.
 
 ### Replication & Sharding Essentials
 
 - **Leader-Follower Replication:** Scales reads via async followers, but introduces **replication lag**. Guarantee **Read-Your-Own-Writes** by routing a writer's immediate reads to the leader or tracking a session write LSN/watermark.
 - **Sharding Key Selection:** Pick a high-cardinality key aligned with your dominant query pattern (`tenant_id`, `user_id`, `(device_id, day_bucket)`). Avoid monotonically increasing keys (timestamps, auto-increment IDs) with range sharding—they funnel all writes onto the rightmost shard.
-- **Consistent Hashing + Virtual Nodes:** Naive `hash(key) % N` remaps roughly \\( \frac{N-1}{N} \\) keys whenever a node joins or leaves. Consistent hashing moves only \\( \approx \frac{1}{N} \\) keys, and **virtual nodes** (100–200 vnodes per physical host) smooth out key skew and spread failover traffic evenly.
+- **Consistent Hashing vs. Hash Slots:** Naive `hash(key) % N` remaps roughly \\( \frac{N-1}{N} \\) keys whenever a node joins or leaves. Consistent hashing with **virtual nodes** (100–200 vnodes/host) limits movement to \\( \approx \frac{1}{N} \\) keys (used in Dynamo/Cassandra), while Redis Cluster and sharded SQL routers (Vitess, Citus) often use fixed **hash slots / shard maps** for explicit, controlled rebalancing.
 
 ---
 
@@ -178,7 +184,7 @@ Interviewers do not expect exact math—they expect order-of-magnitude sanity ch
 | Seconds in a day | \\( 86{,}400 \approx 10^5 \\) | \\( \text{Avg QPS} \approx \text{Daily Requests} / 10^5 \\) |
 | L1 / RAM access | \\( \sim 1\text{ ns} \\) / \\( \sim 100\text{ ns} \\) | In-memory ops are effectively free |
 | Redis / intra-AZ RPC | \\( \sim 0.5\text{–}1\text{ ms} \\) | Safe for hot-path lookups |
-| NVMe SSD random read | \\( \sim 0.1\text{ ms} \\) | \\( \sim 10{,}000+ \\) IOPS per modern volume |
+| NVMe / Cloud EBS read | \\( \sim 0.1\text{ ms} \\) / \\( \sim 0.5\text{–}1\text{ ms} \\) | Local NVMe is sub-ms; network block storage (EBS) adds a network hop |
 | Cross-region RTT | \\( \sim 50\text{–}150\text{ ms} \\) | Avoid synchronous cross-region hops on hot path |
 | 1M requests/day | \\( \approx 12\text{ QPS} \\) | Peak QPS \\( \approx 3\times \\) to \\( 5\times \\) average |
 
