@@ -23,7 +23,7 @@ Select the programming language you actively use and feel most proficient in as 
 
 - Prepare stories that highlight times you successfully solved complex problems, overcame challenges, collaborated, etc.
 
-- Brush up on computer science fundamentals like data structures and algorithms. Review coding patterns and syntax for your chosen language.
+- Brush up on computer science fundamentals like data structures and algorithms, and review core distributed-systems tradeoffs in [System Design Must Know](@/interviews/4-system-design/0_system_design_must_know.md). Review coding patterns and syntax for your chosen language.
 
 - Plan for behavioral and technical questions, but also prepare some insightful questions to ask the interviewer to show interest.
 

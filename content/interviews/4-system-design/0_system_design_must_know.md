@@ -1,12 +1,13 @@
 +++
 title = "System Design Must Know"
 weight = 0
-description = "Interactive senior/staff system design interview prep: core distributed systems concepts, architecture diagrams, capacity estimator, and scenario practice questions with feedback."
-updated = 2026-12-12
+description = "Senior/staff system design interview guide: caching, sharding, consistency, rate limiting, a worked webhook design, capacity estimator, and 10 practice questions."
+updated = 2026-12-14
 insert_anchor_links = "right"
 [extra]
 show_toc = true
 interactive_prep = true
+static_thumbnail = "og/interviews.svg"
 +++
 
 Core distributed-systems building blocks, real-world cloud tradeoffs, capacity estimation, and scenario practice questions.
@@ -18,6 +19,7 @@ Core distributed-systems building blocks, real-world cloud tradeoffs, capacity e
   <a href="#4-consistency-transactions-and-idempotency">4. Consistency &amp; Outbox</a>
   <a href="#5-async-messaging-and-resilience">5. Messaging &amp; Resilience</a>
   <a href="#6-back-of-the-envelope-estimation">6. Capacity Estimator</a>
+  <a href="#7-worked-interview-example-webhook-delivery-system">7. Worked Example</a>
   <a class="sd-jump-primary" href="#interactive-practice-lab">Practice Questions (10) &rarr;</a>
 </div>
 
@@ -191,6 +193,48 @@ Interviewers do not expect exact math—they expect order-of-magnitude sanity ch
 <div id="sd-capacity-estimator" class="sd-widget" data-widget="estimator">
   <noscript>Enable JavaScript to use the interactive capacity estimator.</noscript>
 </div>
+
+---
+
+## 7. Worked Interview Example: Webhook Delivery System
+
+Here is how Sections 1–6 fit together in a real 45-minute senior/staff interview prompt: **“Design a multi-tenant webhook delivery system (like Stripe Webhooks) that reliably delivers 50M events/day to customer HTTPS endpoints.”**
+
+### Step 1: Scope & Back-of-the-Envelope Numbers
+
+- **Functional:** Tenants register HTTPS endpoints + subscribed event types (control plane); internal services emit domain events and the platform delivers them with HMAC signatures, retries, and delivery logs (data plane).
+- **Non-functional:** At-least-once delivery, per-tenant isolation (one slow customer endpoint cannot stall others), p99 dispatch latency < 2s when healthy, 30-day delivery audit history.
+- **Quick math:**
+  - \\( 50\text{M events/day} / 86{,}400 \approx 580\text{ avg QPS} \\); at \\( 5\times \\) burst \\( \approx 2{,}900\text{ peak QPS} \\).
+  - At \\( 2\text{ KB} \\) avg payload + metadata: \\( 50\text{M} \times 2\text{ KB} \approx 100\text{ GB/day} \\), or \\( \sim 3\text{ TB} \\) over 30 days.
+
+### Step 2: End-to-End Architecture
+
+```mermaid
+flowchart LR
+    ADMIN[Tenant Admin] --> APIGW[L7 API Gateway + WAF]
+    APIGW --> CFG[Subscription Service]
+    CFG --> CFGDB[(Config DB - Postgres)]
+
+    SRC[Producer Service] --> OUT[(Domain DB + Outbox)]
+    OUT -->|CDC / Debezium| KAFKA[Kafka - Partitioned by tenant_id]
+    KAFKA --> DISP[Delivery Workers]
+    DISP -->|Read Cached Subs| REDIS[(Redis L2 + Token Bucket)]
+    REDIS -.->|Miss| CFGDB
+    DISP -->|HTTPS POST + HMAC + Idempotency-Key| CUST[Customer Endpoint]
+    DISP -->|5xx / Timeout| RETRY[Delay Queue - Exp Backoff + Jitter]
+    RETRY --> DISP
+    RETRY -->|Max Attempts| DLQ[(Dead-Letter Queue)]
+    DISP -->|Append Delivery Logs| S3[(S3 JSONL -> Parquet)]
+```
+
+### Step 3: Key Tradeoffs to Call Out
+
+1. **Control Plane vs. Data Plane:** Subscription CRUD lives behind an L7 API Gateway backed by PostgreSQL; delivery workers read subscription configs through a short-TTL cache (L1 + Redis) so a config DB blip never halts webhook dispatch.
+2. **No Dual Writes:** Producer services commit domain state + an `outbox` row in one ACID transaction; CDC streams events into Kafka partitioned by `tenant_id`.
+3. **Noisy-Neighbor Isolation:** Enforce a per-tenant **Token Bucket** (e.g., max in-flight/QPS per endpoint), strict short HTTP connect/read timeouts (e.g., 5s), and a **per-endpoint circuit breaker** that pauses failing endpoints after sustained errors instead of clogging shared worker pools.
+4. **Retries, DLQ & Idempotency:** Failed deliveries move to tiered delay queues with **exponential backoff + full jitter** (e.g., 1m → 5m → 30m → 2h up to 24h), then into a **DLQ** for manual replay. Every request includes a stable `event_id` (`Idempotency-Key`) and HMAC-SHA256 signature so receivers safely deduplicate retries.
+5. **Delivery Logs at Scale:** Stream raw delivery attempts as append-only **JSONL** to S3 and compact into **Parquet/Iceberg** for 30-day tenant search/analytics instead of bloating the transactional PostgreSQL database.
 
 ---
 

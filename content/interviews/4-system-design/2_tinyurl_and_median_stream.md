@@ -196,3 +196,7 @@ class TinyUrlService:
     def resolve(self, code: str) -> str | None:
         return self.repository.get_long_url(code)
 ```
+
+---
+
+*Related:* Review caching, sharding, idempotency, capacity estimation, and practice questions in [System Design Must Know](@/interviews/4-system-design/0_system_design_must_know.md).

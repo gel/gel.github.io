@@ -147,3 +147,5 @@ Shared platforms are valuable. But they are not shortcuts.
 The core lesson is simple: centralize capabilities only after domain invariants are understood and operational ownership is explicit. Otherwise, the platform becomes a complexity concentrator.
 
 Good architecture is less about building the most generic system and more about choosing the right boundary at the right time.
+
+*Related:* For a concise breakdown of the underlying building blocks—control plane vs. data plane, storage engines (B-Tree, LSM-Tree, columnar), transactional outbox, idempotency, backpressure, and a worked webhook delivery design—see [System Design Must Know](@/interviews/4-system-design/0_system_design_must_know.md).

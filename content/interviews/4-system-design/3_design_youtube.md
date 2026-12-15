@@ -169,3 +169,7 @@ GenAI assist: use an incident copilot to summarize telemetry and suggest failove
 2. Support delete/export workflows for watch history and user data with auditable completion state.
 3. Enforce retention windows and downstream deletion propagation to analytics, caches, and backups per policy.
 GenAI assist: use entity extraction to auto-detect and classify PII in user-generated content for policy routing.
+
+---
+
+*Related:* Review CDN pull/push tradeoffs, caching failure modes, sharding, consistency, and practice questions in [System Design Must Know](@/interviews/4-system-design/0_system_design_must_know.md).
