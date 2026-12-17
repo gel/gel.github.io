@@ -7,3 +7,5 @@ description = "Reading notes, ratings, and curated book lists across programming
 [extra]
 static_thumbnail = "og/books.svg"
 +++
+
+Also see [Podcasts & Talks](@/podcasts/_index.md) for audio notes and selected talks.

@@ -8,10 +8,10 @@
 {% macro book_category_section(title, section_path, slug) %}
   {% set subsection = get_section(path=section_path) %}
   {% if subsection.pages | length > 0 %}
-    <h2 class="fade-in">{{ title }}</h2>
+    <h2 class="fade-in">{% if slug != "queued" %}<a href="{{ subsection.path | safe }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</h2>
     <div class="books-grid">
       {% for post in subsection.pages %}
-        <a class="reading-book" href="{{ post.permalink }}" target="_blank" rel="noopener" title="{{ post.title }}">
+        <a class="reading-book" href="{{ post.permalink | safe }}" target="_blank" rel="noopener" title="{{ post.title }}">
            <img src="/books/{{ slug }}/{{ post.extra.book_image_path }}" alt="{{ post.title }}" />
            <span class="reading-book-title">{{ post.title }}</span>
         </a>
@@ -21,7 +21,7 @@
 {% endmacro book_category_section %}
 
 {% macro podcast_preview(post) %}
-<a class="reading-book" href="{{ post.permalink }}" title="{{ post.title }}">
+<a class="reading-book" href="{{ post.permalink | safe }}" title="{{ post.title }}">
    <img src="/podcasts/{{ post.extra.podcast_image_path }}" alt="{{ post.title }}" />
    <span class="reading-book-title">{{ post.title }}</span>
 </a>

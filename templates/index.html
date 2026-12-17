@@ -9,11 +9,6 @@
 {% endblock styles %}
 
 {% block posthead %}
-<link rel="prefetch" href="/">
-{% set blogs = get_section(path="blog/_index.md") %}
-{% if blogs.pages.0 %}
-<link rel="prerender" href="{{ blogs.pages.0.permalink }}" />
-{% endif %}
 {% endblock posthead %}
 
 {% block content %}
@@ -54,7 +49,7 @@
 
 <nav class="home-nav-mobile" aria-label="All sections">
   {% for link in config.extra.nav %}
-  <a href="{{ link.path }}">{{ link.name }}</a>
+  <a href="{{ link.path | safe }}">{{ link.name }}</a>
   {% endfor %}
 </nav>
 {% if blogs.pages %}
@@ -65,7 +60,7 @@
     {% if loop.index <= 5 %}
     <article class="post-row">
       <span class="post-row-date">{{ post.date | date(format="%b %Y") }}</span>
-      <h3><a href="{{ post.permalink }}">{{ post.title }}</a></h3>
+      <h3><a href="{{ post.permalink | safe }}">{{ post.title }}</a></h3>
     </article>
     {% endif %}
     {% endfor %}

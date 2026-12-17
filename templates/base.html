@@ -307,12 +307,10 @@
     }
   </script>
 
-  {% for link in config.extra.nav %}
-  <link rel="prerender" href="{{ link.path }}" />
-  {% endfor %}
+  <link rel="sitemap" type="application/xml" href="{{ get_url(path='sitemap.xml') | safe }}" />
 
   {% set icon = resize_image(path=config.extra.profile_small, width=50, height=50, op="fill") -%}
-  <link rel="prefetch" href="{{ icon.url }}" />
+  <link rel="prefetch" href="{{ icon.url | safe }}" />
 
   <title>
     {% block title %}
@@ -421,7 +419,7 @@
     </button>
     <nav id="primary-navigation" aria-label="Main navigation">
       {% for link in config.extra.nav %}
-      <a href="{{ link.path }}"
+      <a href="{{ link.path | safe }}"
         class="nav-{{ link.name | lower | replace(from=' ', to='-') }}
         {% if current_path is defined and current_path is starting_with(link.path) and link.path != '/' %}active-nav{% endif %}"
       >{{ link.name }}</a>
