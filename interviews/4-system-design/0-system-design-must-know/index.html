@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta http-equiv="x-ua-compatible" content="ie=edge" />
+  <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <style>
+    :root {
+      --accent-overlay-color: #fff;
+      --body-bg: #fff;
+      --body-color: #000;
+      --heading-color: #000;
+      --table-bg-even: #f3f3f3;
+      --table-border-bottom: #dddddd;
+      --code-bg: #f1f1f1;
+      --code-color: #6e6b5e;
+    }
+
+    [data-theme="dark"] {
+      --accent-overlay-color: #dee2e6;
+      --body-bg: #212529;
+      --body-color: #abb2bf;
+      --heading-color: #dee2e6;
+      --table-bg-even: #2d3237;
+      --table-border-bottom: #697077;
+      --code-bg: #2d3237;
+      --code-color: #abb2bf;
+    }
+
+    [data-theme="dark"] table thead tr {
+      background-color: var(--table-bg-even);
+      color: var(--heading-color);
+    }
+
+    [data-theme="dark"] table tbody tr:last-of-type {
+      border-bottom: 2px solid var(--table-border-bottom);
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+      padding: 0 8px;
+      background: none;
+      border: none;
+      color: var(--body-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--accent-color);
+    }
+
+    .theme-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .active-nav {
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+  </style>
+
+  <script>
+    (function () {
+      const localTheme = localStorage.getItem("theme");
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      const theme = localTheme || systemTheme;
+      document.documentElement.setAttribute("data-theme", theme);
+
+      // Inject CSS variables from Zola config to prevent formatter issues
+      const root = document.documentElement;
+      root.style.setProperty('--accent-color', '#0f766e');
+      root.style.setProperty('--accent-color-light', '#7dd3c7');
+    })();
+  </script>
+
+  <meta name="theme-color" content="#0f766e" />
+
+  
+  
+  
+  
+
+  
+  
+  
+  
+
+  
+  
+  
+  
+
+  
+  
+
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+
+  
+  <link rel="icon" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.fbf841984d4c630f.png" />
+  <link rel="apple-touch-icon" sizes="48x48" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.fbf841984d4c630f.png" />
+  <link rel="apple-touch-icon" sizes="72x72" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.8d764c74b57e78ac.png" />
+  <link rel="apple-touch-icon" sizes="96x96" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.31c754669e6b1886.png" />
+  <link rel="apple-touch-icon" sizes="144x144" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.ab3d415c621250c1.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.75f5c17cd0a278cd.png" />
+  <link rel="apple-touch-icon" sizes="256x256" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.0ae1d7f33188702f.png" />
+  <link rel="apple-touch-icon" sizes="384x384" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.dbbe1ab6fb9c667c.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.b51883fbb0bc49a7.png" />
+  
+  
+
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-JD979V1BWS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag("js", new Date());
+    gtag("config", "G-JD979V1BWS");
+  </script>
+  
+
+  <link rel="canonical" href="https://gel.github.io/interviews/4-system-design/0-system-design-must-know/" />
+  
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="System Design Must Know">
+  <meta property="og:description" content="Senior&#x2F;staff system design interview guide: caching, sharding, consistency, rate limiting, a worked webhook design, capacity estimator, and 10 practice questions.">
+  <meta property="og:url" content="https://gel.github.io/interviews/4-system-design/0-system-design-must-know/">
+  <meta property="og:site_name" content="Gal Goldman | Architect &amp; Engineer">
+
+  
+  <meta property="og:image" content="https://gel.github.io/og/interviews.svg">
+  <meta property="og:image:alt" content="System Design Must Know">
+  
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  
+  
+
+  
+  <meta property="article:modified_time" content="2026-12-14T00:00:00+00:00">
+  
+
+  <meta name="twitter:card" content="summary_large_image">
+
+  
+  <meta name="twitter:creator" content="@gelings">
+  <meta name="twitter:site" content="@gelings">
+  
+  <meta name="twitter:title" content="System Design Must Know">
+  <meta name="twitter:description" content="Senior&#x2F;staff system design interview guide: caching, sharding, consistency, rate limiting, a worked webhook design, capacity estimator, and 10 practice questions.">
+  
+  <meta name="twitter:image" content="https://gel.github.io/og/interviews.svg">
+  
+
+  
+  <meta name="description" content="Senior&#x2F;staff system design interview guide: caching, sharding, consistency, rate limiting, a worked webhook design, capacity estimator, and 10 practice questions." />
+  
+
+  
+  <meta name="author" content="Gal Goldman">
+  
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://gel.github.io/#person",
+          "name": "Gal Goldman",
+          "url": "https://gel.github.io/",
+          "description": "Gal Goldman writes about distributed systems, cloud architecture, GenAI systems, and engineering quality.",
+          "jobTitle": "Senior Software Engineer and Enterprise Solution Architect",
+          "worksFor": { "@id": "https://gel.github.io/#org" },
+          
+          "image": "https://gel.github.io/profileweb.png",
+          
+          "sameAs": [
+            
+            "https://www.linkedin.com/in/gal-goldman/",
+            
+            "https://x.com/gelings"
+            
+          ]
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://gel.github.io/#org",
+          "name": "Gal Goldman",
+          "url": "https://gel.github.io/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://gel.github.io/iconweb.png"
+          }
+          
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://gel.github.io/#website",
+          "url": "https://gel.github.io/",
+          "name": "Gal Goldman | Architect & Engineer",
+          "description": "Gal Goldman writes about distributed systems, cloud architecture, GenAI systems, and engineering quality.",
+          "publisher": { "@id": "https://gel.github.io/#org" }
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://gel.github.io/interviews/4-system-design/0-system-design-must-know/#webpage",
+          "url": "https://gel.github.io/interviews/4-system-design/0-system-design-must-know/",
+          "name": "System Design Must Know",
+          "description": "Senior/staff system design interview guide: caching, sharding, consistency, rate limiting, a worked webhook design, capacity estimator, and 10 practice questions.",
+          "isPartOf": { "@id": "https://gel.github.io/#website" },
+          "about": { "@id": "https://gel.github.io/#person" },
+          "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": "https://gel.github.io/og/interviews.svg",
+            "width": 1200,
+            "height": 630
+            
+          }
+          
+        }
+      ]
+    }
+  </script>
+
+  <link rel="sitemap" type="application/xml" href="https://gel.github.io/sitemap.xml" />
+
+  <link rel="prefetch" href="https://gel.github.io/processed_images/profileweb.09e74e8b8087cebf.png" />
+
+  <title>
+    
+
+
+
+Gal's 
+     
+    
+        Interviews
+    
+ Book - System Design Must Know
+
+
+  </title>
+
+  
+  
+
+
+<link rel="stylesheet" href="https://gel.github.io/main.css">
+<link rel="stylesheet" href="https://gel.github.io/book.css">
+
+
+<link rel="stylesheet" href="https://gel.github.io/system-design-prep.css">
+
+
+
+  
+
+
+<script src="https://gel.github.io/system-design-prep.js" defer></script>
+
+
+
+
+
+  <link rel="stylesheet" href="https://gel.github.io/site-navigation.css">
+  <script src="https://gel.github.io/site-navigation.js" defer></script>
+  <link rel="stylesheet" href="https://gel.github.io/diagram-viewer.css">
+  <script src="https://gel.github.io/diagram-viewer.js" defer></script>
+  
+  <script src="https://gel.github.io/animations.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+    function getTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "default";
+    }
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: getTheme(),
+      securityLevel: "loose",
+      fontFamily: "inherit"
+    });
+
+    async function initMermaid() {
+      const codeBlocks = document.querySelectorAll("pre code.language-mermaid, pre code[data-lang='mermaid']");
+      for (const block of codeBlocks) {
+        const pre = block.parentElement;
+        const code = block.textContent;
+        const div = document.createElement("div");
+        div.className = "mermaid";
+        div.setAttribute("data-original-code", code);
+        div.textContent = code;
+        pre.replaceWith(div);
+      }
+      await renderMermaid();
+    }
+
+    async function renderMermaid() {
+      const mermaidDivs = document.querySelectorAll("div.mermaid");
+      if (mermaidDivs.length === 0) return;
+
+      const currentTheme = getTheme();
+      const themeVars = currentTheme === 'dark' ? {
+        'primaryColor': '#2d3237',
+        'primaryTextColor': '#abb2bf',
+        'primaryBorderColor': '#697077',
+        'lineColor': '#abb2bf',
+        'secondaryColor': '#212529',
+        'tertiaryColor': '#2d3237',
+        'mainBkg': '#2d3237',
+        'nodeBorder': '#697077'
+      } : {};
+
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: currentTheme === 'dark' ? 'base' : 'default',
+        themeVariables: themeVars
+      });
+
+      mermaidDivs.forEach(div => {
+        const originalCode = div.getAttribute("data-original-code");
+        if (originalCode) {
+          div.textContent = originalCode;
+          div.removeAttribute("data-processed");
+        }
+      });
+
+      await mermaid.run({ nodes: mermaidDivs });
+      window.dispatchEvent(new Event('diagramsRendered'));
+    }
+
+    document.addEventListener("DOMContentLoaded", initMermaid);
+
+    window.addEventListener("themeChanged", async () => {
+      await renderMermaid();
+    });
+  </script>
+</head>
+
+<body class="book-body">
+  
+  <header class="site-header">
+    <a class="profile-icon" href="/" aria-label="Home">
+      <img src="https:&#x2F;&#x2F;gel.github.io&#x2F;processed_images&#x2F;profileweb.09e74e8b8087cebf.png" alt="profile picture">
+    </a>
+    <a class="nav-home-mobile" href="/">Home</a>
+    <button class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      Menu
+    </button>
+    <nav id="primary-navigation" aria-label="Main navigation">
+      
+      <a href="/resume/"
+        class="nav-resume
+        "
+      >Resume</a>
+      
+      <a href="/blog/"
+        class="nav-blog
+        "
+      >Blog</a>
+      
+      <a href="/projects/"
+        class="nav-projects
+        "
+      >Projects</a>
+      
+      <a href="/books/"
+        class="nav-books
+        "
+      >Books</a>
+      
+      <a href="/interviews/"
+        class="nav-interviews
+        active-nav"
+      >Interviews</a>
+      
+      <a href="/generative-ai/"
+        class="nav-genai
+        "
+      >GenAI</a>
+      
+    </nav>
+    
+    <button class="theme-toggle" type="button" aria-label="Toggle Dark Mode" onclick="toggleTheme()">
+        <svg class="theme-icon-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="theme-icon-dark" style="display:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    
+  </header>
+  
+  <main>
+    
+<!-- Sidebar defaults to class 'menu'. CSS max-width 600px breakpoint handles closing it automatically -->
+<div class="menu">
+  
+  
+  <nav role="navigation">
+    <ul>
+      
+      
+      
+      
+      
+      <li class="live-interviews-link">
+        <a href="/interviews/live/"><strong>Live Interviews</strong></a>
+      </li>
+      
+      
+      
+      
+      
+      
+      
+      <li >
+        <a href="/interviews/1-intro/">
+          <strong>1.</strong>
+          Interviews Introduction
+        </a>
+        
+        <ul>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;1-intro&#x2F;1-making-a-career-move&#x2F;">
+              <strong>1.1.</strong>
+              Making a Career Move
+            </a>
+          </li>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;1-intro&#x2F;2-finding-the-best-job&#x2F;">
+              <strong>1.2.</strong>
+              Finding an Optimal Job
+            </a>
+          </li>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;1-intro&#x2F;3-passing-the-interview&#x2F;">
+              <strong>1.3.</strong>
+              Acing the Interview Process
+            </a>
+          </li>
+          
+        </ul>
+        
+      </li>
+      
+      
+      
+      
+      
+      
+      <li >
+        <a href="/interviews/2-data-structres-and-algorithms/">
+          <strong>2.</strong>
+          Data structures and Algorithms
+        </a>
+        
+        <ul>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;2-data-structres-and-algorithms&#x2F;1-data-structures&#x2F;">
+              <strong>2.1.</strong>
+              Data Structures
+            </a>
+          </li>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;2-data-structres-and-algorithms&#x2F;2-algorithms&#x2F;">
+              <strong>2.2.</strong>
+              Algorithms
+            </a>
+          </li>
+          
+        </ul>
+        
+      </li>
+      
+      
+      
+      
+      
+      
+      <li >
+        <a href="/interviews/3-coding-problems/">
+          <strong>3.</strong>
+          Solving Coding Interview Problems
+        </a>
+        
+        <ul>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;3-coding-problems&#x2F;1-logical-and-maintainable&#x2F;">
+              <strong>3.1.</strong>
+              Logical and Maintainable
+            </a>
+          </li>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;3-coding-problems&#x2F;2-problem-solving&#x2F;">
+              <strong>3.2.</strong>
+              Problem Solving
+            </a>
+          </li>
+          
+        </ul>
+        
+      </li>
+      
+      
+      
+      
+      
+      
+      <li >
+        <a href="/interviews/4-system-design/">
+          <strong>4.</strong>
+          Mastering System Design
+        </a>
+        
+        <ul>
+          
+          <li class="active" >
+            <a href="&#x2F;interviews&#x2F;4-system-design&#x2F;0-system-design-must-know&#x2F;">
+              <strong>4.1.</strong>
+              System Design Must Know
+            </a>
+          </li>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;4-system-design&#x2F;1-agent-orchestration&#x2F;">
+              <strong>4.2.</strong>
+              Agent Orchestration
+            </a>
+          </li>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;4-system-design&#x2F;2-tinyurl-and-median-stream&#x2F;">
+              <strong>4.3.</strong>
+              TinyURL
+            </a>
+          </li>
+          
+          <li >
+            <a href="&#x2F;interviews&#x2F;4-system-design&#x2F;3-design-youtube&#x2F;">
+              <strong>4.4.</strong>
+              YouTube
+            </a>
+          </li>
+          
+        </ul>
+        
+      </li>
+      
+      
+      
+      
+      
+      
+    </ul>
+  </nav>
+  
+  
+</div>
+
+<!-- Page defaults to class 'page'. CSS max-width 600px breakpoint handles making it full-width automatically -->
+<div class="page">
+
+  <div class="page__content">
+    
+    <div class="search-container">
+      <input id="search" type="search" placeholder="Search..">
+      <div class="search-results">
+        <div class="search-results__header"></div>
+        <ul class="search-results__items"></ul>
+      </div>
+    </div>
+    
+    <button class="sidebar-toggle-inline" id="sidebar-toggle-inline" aria-label="Toggle Chapters">
+      <span class="toggle-icon">☰</span> Chapters
+    </button>
+    <div class="book-content">
+      
+    <h1>System Design Must Know</h1>
+    
+    
+    
+    
+    
+    <nav class="page-toc" aria-label="On this page">
+      <details>
+        <summary>On this page</summary>
+        
+<ul>
+  
+  
+  <li>
+    <a href="#1-edge-load-balancing-and-rate-limiting">1. Edge, Load Balancing, and Rate Limiting</a>
+    
+    
+<ul>
+  
+  
+  <li>
+    <a href="#key-building-blocks-tradeoffs">Key Building Blocks &amp; Tradeoffs</a>
+    
+  </li>
+  
+  
+</ul>
+
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#2-caching-patterns-and-failure-modes">2. Caching Patterns and Failure Modes</a>
+    
+    
+<ul>
+  
+  
+  <li>
+    <a href="#read-write-patterns">Read &amp; Write Patterns</a>
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#classic-cache-failure-modes-interview-favorites">Classic Cache Failure Modes (Interview Favorites)</a>
+    
+  </li>
+  
+  
+</ul>
+
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#3-storage-engines-replication-and-sharding">3. Storage Engines, Replication, and Sharding</a>
+    
+    
+<ul>
+  
+  
+  <li>
+    <a href="#storage-engine-tradeoffs">Storage Engine Tradeoffs</a>
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#replication-sharding-essentials">Replication &amp; Sharding Essentials</a>
+    
+  </li>
+  
+  
+</ul>
+
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#4-consistency-transactions-and-idempotency">4. Consistency, Transactions, and Idempotency</a>
+    
+    
+<ul>
+  
+  
+  <li>
+    <a href="#patterns-you-must-know-cold">Patterns You Must Know Cold</a>
+    
+  </li>
+  
+  
+</ul>
+
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#5-async-messaging-and-resilience">5. Async Messaging and Resilience</a>
+    
+    
+<ul>
+  
+  
+  <li>
+    <a href="#messaging-resilience-rules-of-thumb">Messaging &amp; Resilience Rules of Thumb</a>
+    
+  </li>
+  
+  
+</ul>
+
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#6-back-of-the-envelope-estimation">6. Back-of-the-Envelope Estimation</a>
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#7-worked-interview-example-webhook-delivery-system">7. Worked Interview Example: Webhook Delivery System</a>
+    
+    
+<ul>
+  
+  
+  <li>
+    <a href="#step-1-scope-back-of-the-envelope-numbers">Step 1: Scope &amp; Back-of-the-Envelope Numbers</a>
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#step-2-end-to-end-architecture">Step 2: End-to-End Architecture</a>
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#step-3-key-tradeoffs-to-call-out">Step 3: Key Tradeoffs to Call Out</a>
+    
+  </li>
+  
+  
+</ul>
+
+    
+  </li>
+  
+  
+  
+  <li>
+    <a href="#interactive-practice-lab">Interactive Practice Lab</a>
+    
+    
+<ul>
+  
+  
+  <li>
+    <a href="#apply-these-concepts-to-full-designs">Apply These Concepts to Full Designs</a>
+    
+  </li>
+  
+  
+</ul>
+
+    
+  </li>
+  
+  
+</ul>
+
+      </details>
+    </nav>
+    
+    <p>Core distributed-systems building blocks, real-world cloud tradeoffs, capacity estimation, and scenario practice questions.</p>
+<div class="sd-jump-bar" aria-label="Quick navigation">
+  <a href="#1-edge-load-balancing-and-rate-limiting">1. Edge &amp; Rate Limiting</a>
+  <a href="#2-caching-patterns-and-failure-modes">2. Caching</a>
+  <a href="#3-storage-engines-replication-and-sharding">3. Storage &amp; Sharding</a>
+  <a href="#4-consistency-transactions-and-idempotency">4. Consistency &amp; Outbox</a>
+  <a href="#5-async-messaging-and-resilience">5. Messaging &amp; Resilience</a>
+  <a href="#6-back-of-the-envelope-estimation">6. Capacity Estimator</a>
+  <a href="#7-worked-interview-example-webhook-delivery-system">7. Worked Example</a>
+  <a class="sd-jump-primary" href="#interactive-practice-lab">Practice Questions (10) &rarr;</a>
+</div>
+<hr />
+<h2 id="1-edge-load-balancing-and-rate-limiting">1. Edge, Load Balancing, and Rate Limiting<a class="zola-anchor" href="#1-edge-load-balancing-and-rate-limiting" aria-label="Anchor link for: 1-edge-load-balancing-and-rate-limiting">🔗</a></h2>
+<p>Public HTTP traffic typically terminates at a unified edge (DNS → CDN + WAF) before fanning out to static storage, data-plane load balancers, or control-plane API gateways, while private B2B/VPC traffic (e.g., AWS PrivateLink) enters directly via an L4 load balancer.</p>
+<pre data-lang="mermaid" class="language-mermaid "><code class="language-mermaid" data-lang="mermaid">flowchart LR
+    U[Public Clients] --&gt; DNS[GeoDNS &#x2F; Anycast]
+    DNS --&gt; CDN[CDN Edge &#x2F; CloudFront + WAF]
+    CDN --&gt;|Static Assets| OBJ[(Object Storage)]
+    CDN --&gt;|Data Plane HTTP| ALB[L7 Load Balancer &#x2F; ALB]
+    ALB --&gt; SVC1[Data-Plane Service A]
+    ALB --&gt; SVC2[Data-Plane Service B]
+
+    CDN --&gt;|Control Plane API| APIGW[L7 API Gateway]
+    APIGW --&gt; RL[(Redis Rate Limiter)]
+    APIGW --&gt; CP[Control-Plane &#x2F; Serverless]
+
+    PRIV[PrivateLink &#x2F; Internal] --&gt; NLB[L4 Load Balancer &#x2F; NLB]
+    NLB --&gt; SVC1
+</code></pre>
+<h3 id="key-building-blocks-tradeoffs">Key Building Blocks &amp; Tradeoffs<a class="zola-anchor" href="#key-building-blocks-tradeoffs" aria-label="Anchor link for: key-building-blocks-tradeoffs">🔗</a></h3>
+<table><thead><tr><th>Component</th><th>How It Works in Practice</th><th>Core Tradeoff</th></tr></thead><tbody>
+<tr><td><strong>CDN (Pull vs. Push)</strong></td><td>Standard cloud CDNs (<strong>CloudFront, Cloudflare, Fastly</strong>) are strictly <strong>pull CDNs</strong>: you upload to origin (S3/ALB), and edge PoPs pull on first cache miss. True <strong>push CDNs</strong> (e.g., Netflix Open Connect, Akamai NetStorage) pre-stage large predictable files to edge storage ahead of traffic.</td><td>Pull CDNs are the default—use content-hashed immutable URLs + <strong>Origin Shield</strong> to collapse cold misses. Push CDNs only pay off for massive predictable catalogs/patches.</td></tr>
+<tr><td><strong>L4 vs. L7 Load Balancer</strong></td><td><strong>L7</strong> (ALB, API Gateway, Envoy) terminates TLS and routes on HTTP path/headers/gRPC streams—use directly for most HTTP workloads. <strong>L4</strong> (NLB) routes on IP/TCP port for PrivateLink, static IPs, or raw TCP/UDP.</td><td>Don't stack L4 → L7 by default; only stack them for self-managed L7 fleets (e.g. Kubernetes NLB → Envoy) or AWS PrivateLink/static-IP constraints.</td></tr>
+<tr><td><strong>Token Bucket</strong></td><td>Bucket holds up to \( B \) tokens refilled at rate \( r \). Allows short bursts up to \( B \) while bounding average rate to \( r \).</td><td>Good default for public APIs; execute atomically in Redis via Lua scripts to avoid race conditions across gateway nodes.</td></tr>
+<tr><td><strong>Leaky Bucket</strong></td><td>Requests queue and drain at a constant rate.</td><td>Smooths downstream load evenly, but delays or rejects legitimate short bursts.</td></tr>
+<tr><td><strong>Sliding Window Counter</strong></td><td>Weighted blend of current and previous window counts.</td><td>Fixes the <strong>2x boundary spike</strong> of Fixed Window Counters in \( O(1) \) memory per key.</td></tr>
+</tbody></table>
+<hr />
+<h2 id="2-caching-patterns-and-failure-modes">2. Caching Patterns and Failure Modes<a class="zola-anchor" href="#2-caching-patterns-and-failure-modes" aria-label="Anchor link for: 2-caching-patterns-and-failure-modes">🔗</a></h2>
+<p>Caching delivers the largest latency and cost win in read-heavy systems—until a hot key expires or a cluster restarts.</p>
+<pre data-lang="mermaid" class="language-mermaid "><code class="language-mermaid" data-lang="mermaid">flowchart TD
+    R[Incoming Read] --&gt; L1[L1 In-Process Cache]
+    L1 --&gt;|Miss| L2[L2 Distributed Cache &#x2F; Redis]
+    L2 --&gt;|Miss| SF{In-Process Singleflight &#x2F; Lock}
+    SF --&gt;|1 Leader Fetch| DB[(Primary &#x2F; Read Replica)]
+    DB --&gt;|Populate + Jittered TTL| L2
+    L2 --&gt; L1
+</code></pre>
+<h3 id="read-write-patterns">Read &amp; Write Patterns<a class="zola-anchor" href="#read-write-patterns" aria-label="Anchor link for: read-write-patterns">🔗</a></h3>
+<ul>
+<li><strong>Cache-Aside (Lazy Loading):</strong> App checks cache first; on miss, reads DB and populates cache. Resilient to cache outages, but suffers cold-start misses and brief staleness until TTL or invalidation.</li>
+<li><strong>Write-Through:</strong> Writes go to cache and DB synchronously. Strong cache freshness, higher write latency, and caches cold data that may never be read.</li>
+<li><strong>Write-Behind (Write-Back):</strong> Writes hit cache immediately and flush to DB asynchronously in batches. Maximum write throughput, but risks <strong>data loss</strong> if the cache node crashes before flushing.</li>
+</ul>
+<h3 id="classic-cache-failure-modes-interview-favorites">Classic Cache Failure Modes (Interview Favorites)<a class="zola-anchor" href="#classic-cache-failure-modes-interview-favorites" aria-label="Anchor link for: classic-cache-failure-modes-interview-favorites">🔗</a></h3>
+<ol>
+<li><strong>Cache Stampede (Thundering Herd):</strong> One hot key expires and thousands of concurrent misses slam the DB. <strong>Fix:</strong> singleflight / distributed lock, stale-while-revalidate, probabilistic early refresh, and <strong>TTL jitter</strong>.</li>
+<li><strong>Cache Penetration:</strong> Requests for non-existent IDs bypass cache every time and hit the DB. <strong>Fix:</strong> cache negative results (<code>null</code> with short TTL) or guard with a <strong>Bloom filter</strong>.</li>
+<li><strong>Cache Avalanche:</strong> Many keys share the exact same TTL and expire together (or a Redis shard restarts). <strong>Fix:</strong> randomize TTLs (jitter), multi-tier L1+L2 caching, and circuit breakers on DB fallback.</li>
+<li><strong>Hot Key Skew:</strong> One celebrity key saturates a single Redis shard's CPU/NIC. <strong>Fix:</strong> replicate hot keys into local L1 in-process caches with short TTLs (1–5s) or suffix-shard read copies (<code>key#0..key#k</code>).</li>
+</ol>
+<hr />
+<h2 id="3-storage-engines-replication-and-sharding">3. Storage Engines, Replication, and Sharding<a class="zola-anchor" href="#3-storage-engines-replication-and-sharding" aria-label="Anchor link for: 3-storage-engines-replication-and-sharding">🔗</a></h2>
+<p>Choosing a database is rarely &quot;SQL vs. NoSQL&quot;—it is about access patterns, write amplification, consistency needs, and how data partitions under growth.</p>
+<pre data-lang="mermaid" class="language-mermaid "><code class="language-mermaid" data-lang="mermaid">flowchart LR
+    APP[App Router] --&gt; RING[Consistent Hash Ring + Virtual Nodes]
+    RING --&gt; S1[Shard 1 Leader]
+    RING --&gt; S2[Shard 2 Leader]
+    RING --&gt; S3[Shard 3 Leader]
+    S1 -.-&gt;|Async Replication| S1R[Shard 1 Follower]
+    S2 -.-&gt;|Async Replication| S2R[Shard 2 Follower]
+    S3 -.-&gt;|Async Replication| S3R[Shard 3 Follower]
+</code></pre>
+<h3 id="storage-engine-tradeoffs">Storage Engine Tradeoffs<a class="zola-anchor" href="#storage-engine-tradeoffs" aria-label="Anchor link for: storage-engine-tradeoffs">🔗</a></h3>
+<table><thead><tr><th>Dimension</th><th>B-Tree (PostgreSQL, InnoDB)</th><th>LSM-Tree (RocksDB, Cassandra, ScyllaDB)</th><th>Columnar / Row Groups (DuckDB, ClickHouse, Parquet/Iceberg)</th></tr></thead><tbody>
+<tr><td><strong>Write path</strong></td><td>In-place 4KB–16KB page updates + WAL</td><td>Sequential WAL + in-memory MemTable + immutable SSTable flushes</td><td>Bulk batch appends into compressed column chunks with min/max zonemaps</td></tr>
+<tr><td><strong>Best for</strong></td><td>Balanced OLTP: point lookups, frequent single-row updates, secondary indexes, ACID</td><td>Write-heavy OLTP / KV / time-series: high-throughput ingestion, chat logs, IoT telemetry</td><td>OLAP / analytics: scanning millions–billions of rows over a few columns (<code>SUM</code>, <code>GROUP BY</code>, dashboards)</td></tr>
+<tr><td><strong>Watch-out</strong></td><td>Random disk I/O and write amplification under heavy write bursts</td><td>Background <strong>compaction</strong> CPU/I/O spikes; point reads rely on <strong>Bloom filters</strong></td><td>Poor fit for high-frequency single-row updates/deletes or sub-ms OLTP point lookups</td></tr>
+</tbody></table>
+<p>In object-storage data lakes, teams typically ingest raw append-only <strong>JSONL/Avro</strong> (row-oriented, easy to append and replay) and compact it into <strong>Parquet/Iceberg</strong> (columnar) for analytical queries.</p>
+<h3 id="replication-sharding-essentials">Replication &amp; Sharding Essentials<a class="zola-anchor" href="#replication-sharding-essentials" aria-label="Anchor link for: replication-sharding-essentials">🔗</a></h3>
+<ul>
+<li><strong>Leader-Follower Replication:</strong> Scales reads via async followers, but introduces <strong>replication lag</strong>. Guarantee <strong>Read-Your-Own-Writes</strong> by routing a writer's immediate reads to the leader or tracking a session write LSN/watermark.</li>
+<li><strong>Sharding Key Selection:</strong> Pick a high-cardinality key aligned with your dominant query pattern (<code>tenant_id</code>, <code>user_id</code>, <code>(device_id, day_bucket)</code>). Avoid monotonically increasing keys (timestamps, auto-increment IDs) with range sharding—they funnel all writes onto the rightmost shard.</li>
+<li><strong>Consistent Hashing vs. Hash Slots:</strong> Naive <code>hash(key) % N</code> remaps roughly \( \frac{N-1}{N} \) keys whenever a node joins or leaves. Consistent hashing with <strong>virtual nodes</strong> (100–200 vnodes/host) limits movement to \( \approx \frac{1}{N} \) keys (used in Dynamo/Cassandra), while Redis Cluster and sharded SQL routers (Vitess, Citus) often use fixed <strong>hash slots / shard maps</strong> for explicit, controlled rebalancing.</li>
+</ul>
+<hr />
+<h2 id="4-consistency-transactions-and-idempotency">4. Consistency, Transactions, and Idempotency<a class="zola-anchor" href="#4-consistency-transactions-and-idempotency" aria-label="Anchor link for: 4-consistency-transactions-and-idempotency">🔗</a></h2>
+<p>In distributed systems, network partitions are inevitable—so you must explicitly choose how your system behaves when nodes cannot talk (<strong>CAP</strong>) and when they can (<strong>PACELC</strong>: latency vs. consistency during normal operation).</p>
+<pre data-lang="mermaid" class="language-mermaid "><code class="language-mermaid" data-lang="mermaid">sequenceDiagram
+    participant C as Client
+    participant S as Order Service
+    participant DB as PostgreSQL
+    participant CDC as CDC &#x2F; Outbox Relay
+    participant K as Kafka
+    participant B as Billing Consumer
+
+    C-&gt;&gt;S: POST &#x2F;orders (Idempotency-Key)
+    S-&gt;&gt;DB: BEGIN TX: Insert Order + Insert Outbox Event
+    DB--&gt;&gt;S: COMMIT OK
+    S--&gt;&gt;C: 201 Created
+    CDC-&gt;&gt;DB: Tail WAL &#x2F; Outbox Table
+    CDC-&gt;&gt;K: Publish OrderCreated (At-Least-Once)
+    K-&gt;&gt;B: Deliver OrderCreated
+    B-&gt;&gt;B: Deduplicate by event_id &amp; Charge Once
+</code></pre>
+<h3 id="patterns-you-must-know-cold">Patterns You Must Know Cold<a class="zola-anchor" href="#patterns-you-must-know-cold" aria-label="Anchor link for: patterns-you-must-know-cold">🔗</a></h3>
+<ul>
+<li><strong>Quorum Math (\( W + R &gt; N \)):</strong> In leaderless stores (Dynamo/Cassandra), setting \( W + R &gt; N \) (e.g., \( N=3, W=2, R=2 \)) guarantees overlap on healthy nodes, <strong>not</strong> strict linearizability—sloppy quorums, clock skew (Last-Write-Wins), or partial write failures can still expose stale values. Use consensus (Raft/Paxos) when linearizability is non-negotiable.</li>
+<li><strong>Avoid Dual Writes (Transactional Outbox):</strong> Never &quot;write to DB, then publish to Kafka&quot; in application code—a crash in between loses the event. Commit both the domain row and an <code>outbox</code> event row inside one ACID DB transaction, then relay to the broker via <strong>CDC (Debezium)</strong> or a poller.</li>
+<li><strong>Sagas over 2PC:</strong> Two-Phase Commit (2PC) holds locks across services and blocks if the coordinator dies. Prefer <strong>Sagas</strong> (sequence of local transactions with <strong>compensating actions</strong> on failure), using <strong>orchestration</strong> for complex multi-step workflows and <strong>choreography</strong> for simple decoupled events.</li>
+<li><strong>Idempotency Everywhere:</strong> Networks lose ACKs, so retries happen. Require client-generated <code>Idempotency-Key</code> headers on mutating APIs and persist processed <code>event_id</code>s in consumers to achieve <strong>effectively-once</strong> behavior.</li>
+</ul>
+<hr />
+<h2 id="5-async-messaging-and-resilience">5. Async Messaging and Resilience<a class="zola-anchor" href="#5-async-messaging-and-resilience" aria-label="Anchor link for: 5-async-messaging-and-resilience">🔗</a></h2>
+<p>Queues and event logs decouple producers from slow or spiky consumers—but without backpressure and bounded retries, transient blips turn into cascading outages.</p>
+<pre data-lang="mermaid" class="language-mermaid "><code class="language-mermaid" data-lang="mermaid">flowchart LR
+    P[Producers] --&gt; LOG[Partitioned Event Log &#x2F; Kafka]
+    LOG --&gt; CG1[Consumer 1 - Partition 0]
+    LOG --&gt; CG2[Consumer 2 - Partition 1]
+    CG1 --&gt;|Transient Error| RET[Exponential Backoff + Jitter]
+    RET --&gt;|Max Retries Exceeded| DLQ[(Dead-Letter Queue)]
+    CG2 --&gt; CB{Circuit Breaker}
+    CB --&gt;|Closed| EXT[Downstream Dependency]
+    CB --&gt;|Open &#x2F; Shed Load| FB[Fast Fail &#x2F; Fallback]
+</code></pre>
+<h3 id="messaging-resilience-rules-of-thumb">Messaging &amp; Resilience Rules of Thumb<a class="zola-anchor" href="#messaging-resilience-rules-of-thumb" aria-label="Anchor link for: messaging-resilience-rules-of-thumb">🔗</a></h3>
+<ul>
+<li><strong>Queue vs. Partitioned Log:</strong> Use a work queue (SQS/RabbitMQ) for independent tasks and competing consumers; use a partitioned log (Kafka) when you need <strong>per-key ordering</strong>, <strong>replayability</strong>, and <strong>multiple independent consumer groups</strong>.</li>
+<li><strong>Partition Ordering:</strong> Kafka guarantees strict order <strong>only within a single partition</strong>, and at most one consumer per group reads a partition at once. Key by entity (<code>account_id</code>, <code>order_id</code>) and provision partition headroom early.</li>
+<li><strong>Prevent Retry Storms:</strong> Pair <strong>exponential backoff + full jitter</strong> with a <strong>retry budget</strong> (e.g., retries capped at 10% of normal traffic) and a <strong>circuit breaker</strong> so an overloaded dependency can recover instead of suffering a metastable failure.</li>
+<li><strong>Isolate Blast Radius:</strong> Apply <strong>bulkheads</strong> (separate thread/connection pools per downstream dependency), strict timeouts, and <strong>Dead-Letter Queues (DLQs)</strong> for poison messages.</li>
+</ul>
+<hr />
+<h2 id="6-back-of-the-envelope-estimation">6. Back-of-the-Envelope Estimation<a class="zola-anchor" href="#6-back-of-the-envelope-estimation" aria-label="Anchor link for: 6-back-of-the-envelope-estimation">🔗</a></h2>
+<p>Interviewers do not expect exact math—they expect order-of-magnitude sanity checks that drive architecture choices (memory vs. SSD, single DB vs. sharded, CDN vs. origin).</p>
+<table><thead><tr><th>Reference</th><th>Approximate Value</th><th>Interview Shortcut</th></tr></thead><tbody>
+<tr><td>Seconds in a day</td><td>\( 86{,}400 \approx 10^5 \)</td><td>\( \text{Avg QPS} \approx \text{Daily Requests} / 10^5 \)</td></tr>
+<tr><td>L1 / RAM access</td><td>\( \sim 1\text{ ns} \) / \( \sim 100\text{ ns} \)</td><td>In-memory ops are effectively free</td></tr>
+<tr><td>Redis / intra-AZ RPC</td><td>\( \sim 0.5\text{–}1\text{ ms} \)</td><td>Safe for hot-path lookups</td></tr>
+<tr><td>NVMe / Cloud EBS read</td><td>\( \sim 0.1\text{ ms} \) / \( \sim 0.5\text{–}1\text{ ms} \)</td><td>Local NVMe is sub-ms; network block storage (EBS) adds a network hop</td></tr>
+<tr><td>Cross-region RTT</td><td>\( \sim 50\text{–}150\text{ ms} \)</td><td>Avoid synchronous cross-region hops on hot path</td></tr>
+<tr><td>1M requests/day</td><td>\( \approx 12\text{ QPS} \)</td><td>Peak QPS \( \approx 3\times \) to \( 5\times \) average</td></tr>
+</tbody></table>
+<div id="sd-capacity-estimator" class="sd-widget" data-widget="estimator">
+  <noscript>Enable JavaScript to use the interactive capacity estimator.</noscript>
+</div>
+<hr />
+<h2 id="7-worked-interview-example-webhook-delivery-system">7. Worked Interview Example: Webhook Delivery System<a class="zola-anchor" href="#7-worked-interview-example-webhook-delivery-system" aria-label="Anchor link for: 7-worked-interview-example-webhook-delivery-system">🔗</a></h2>
+<p>Here is how Sections 1–6 fit together in a real 45-minute senior/staff interview prompt: <strong>“Design a multi-tenant webhook delivery system (like Stripe Webhooks) that reliably delivers 50M events/day to customer HTTPS endpoints.”</strong></p>
+<h3 id="step-1-scope-back-of-the-envelope-numbers">Step 1: Scope &amp; Back-of-the-Envelope Numbers<a class="zola-anchor" href="#step-1-scope-back-of-the-envelope-numbers" aria-label="Anchor link for: step-1-scope-back-of-the-envelope-numbers">🔗</a></h3>
+<ul>
+<li><strong>Functional:</strong> Tenants register HTTPS endpoints + subscribed event types (control plane); internal services emit domain events and the platform delivers them with HMAC signatures, retries, and delivery logs (data plane).</li>
+<li><strong>Non-functional:</strong> At-least-once delivery, per-tenant isolation (one slow customer endpoint cannot stall others), p99 dispatch latency &lt; 2s when healthy, 30-day delivery audit history.</li>
+<li><strong>Quick math:</strong>
+<ul>
+<li>\( 50\text{M events/day} / 86{,}400 \approx 580\text{ avg QPS} \); at \( 5\times \) burst \( \approx 2{,}900\text{ peak QPS} \).</li>
+<li>At \( 2\text{ KB} \) avg payload + metadata: \( 50\text{M} \times 2\text{ KB} \approx 100\text{ GB/day} \), or \( \sim 3\text{ TB} \) over 30 days.</li>
+</ul>
+</li>
+</ul>
+<h3 id="step-2-end-to-end-architecture">Step 2: End-to-End Architecture<a class="zola-anchor" href="#step-2-end-to-end-architecture" aria-label="Anchor link for: step-2-end-to-end-architecture">🔗</a></h3>
+<pre data-lang="mermaid" class="language-mermaid "><code class="language-mermaid" data-lang="mermaid">flowchart LR
+    ADMIN[Tenant Admin] --&gt; APIGW[L7 API Gateway + WAF]
+    APIGW --&gt; CFG[Subscription Service]
+    CFG --&gt; CFGDB[(Config DB - Postgres)]
+
+    SRC[Producer Service] --&gt; OUT[(Domain DB + Outbox)]
+    OUT --&gt;|CDC &#x2F; Debezium| KAFKA[Kafka - Partitioned by tenant_id]
+    KAFKA --&gt; DISP[Delivery Workers]
+    DISP --&gt;|Read Cached Subs| REDIS[(Redis L2 + Token Bucket)]
+    REDIS -.-&gt;|Miss| CFGDB
+    DISP --&gt;|HTTPS POST + HMAC + Idempotency-Key| CUST[Customer Endpoint]
+    DISP --&gt;|5xx &#x2F; Timeout| RETRY[Delay Queue - Exp Backoff + Jitter]
+    RETRY --&gt; DISP
+    RETRY --&gt;|Max Attempts| DLQ[(Dead-Letter Queue)]
+    DISP --&gt;|Append Delivery Logs| S3[(S3 JSONL -&gt; Parquet)]
+</code></pre>
+<h3 id="step-3-key-tradeoffs-to-call-out">Step 3: Key Tradeoffs to Call Out<a class="zola-anchor" href="#step-3-key-tradeoffs-to-call-out" aria-label="Anchor link for: step-3-key-tradeoffs-to-call-out">🔗</a></h3>
+<ol>
+<li><strong>Control Plane vs. Data Plane:</strong> Subscription CRUD lives behind an L7 API Gateway backed by PostgreSQL; delivery workers read subscription configs through a short-TTL cache (L1 + Redis) so a config DB blip never halts webhook dispatch.</li>
+<li><strong>No Dual Writes:</strong> Producer services commit domain state + an <code>outbox</code> row in one ACID transaction; CDC streams events into Kafka partitioned by <code>tenant_id</code>.</li>
+<li><strong>Noisy-Neighbor Isolation:</strong> Enforce a per-tenant <strong>Token Bucket</strong> (e.g., max in-flight/QPS per endpoint), strict short HTTP connect/read timeouts (e.g., 5s), and a <strong>per-endpoint circuit breaker</strong> that pauses failing endpoints after sustained errors instead of clogging shared worker pools.</li>
+<li><strong>Retries, DLQ &amp; Idempotency:</strong> Failed deliveries move to tiered delay queues with <strong>exponential backoff + full jitter</strong> (e.g., 1m → 5m → 30m → 2h up to 24h), then into a <strong>DLQ</strong> for manual replay. Every request includes a stable <code>event_id</code> (<code>Idempotency-Key</code>) and HMAC-SHA256 signature so receivers safely deduplicate retries.</li>
+<li><strong>Delivery Logs at Scale:</strong> Stream raw delivery attempts as append-only <strong>JSONL</strong> to S3 and compact into <strong>Parquet/Iceberg</strong> for 30-day tenant search/analytics instead of bloating the transactional PostgreSQL database.</li>
+</ol>
+<hr />
+<h2 id="interactive-practice-lab">Interactive Practice Lab<a class="zola-anchor" href="#interactive-practice-lab" aria-label="Anchor link for: interactive-practice-lab">🔗</a></h2>
+<p>Work through 10 senior/staff-level system design scenarios. Filter by topic, use hints if you get stuck, check your answer for per-option tradeoff analysis, and expand the <strong>Interviewer Follow-up</strong> to practice defending your design under pressure.</p>
+<div id="sd-practice-lab" class="sd-widget" data-widget="practice-lab">
+  <noscript>Enable JavaScript to use the interactive practice questions and feedback.</noscript>
+</div>
+<hr />
+<h3 id="apply-these-concepts-to-full-designs">Apply These Concepts to Full Designs<a class="zola-anchor" href="#apply-these-concepts-to-full-designs" aria-label="Anchor link for: apply-these-concepts-to-full-designs">🔗</a></h3>
+<ul>
+<li><a href="https://gel.github.io/interviews/4-system-design/1-agent-orchestration/">Agent Orchestration</a></li>
+<li><a href="https://gel.github.io/interviews/4-system-design/2-tinyurl-and-median-stream/">TinyURL &amp; Streaming Median</a></li>
+<li><a href="https://gel.github.io/interviews/4-system-design/3-design-youtube/">Design YouTube</a></li>
+<li><a href="https://gel.github.io/blog/three-laws-software-organizations-break/">Three Laws That Explain Why Software Organizations Break</a></li>
+</ul>
+
+
+    </div>
+  </div>
+
+  <nav class="book-pagination">
+    <div class="prev-link">
+      
+    
+        
+        
+        <a class="previous" href="/interviews/4-system-design/">&larr; Previous</a>
+    
+
+    </div>
+
+    <div class="next-link">
+      
+    
+        <a class="next" href="/interviews/4-system-design/1-agent-orchestration/">Next &rarr;</a>
+    
+
+    </div>
+  </nav>
+</div>
+
+
+
+
+
+
+<script type="text/javascript" src="https://gel.github.io/elasticlunr.min.js"></script>
+<script type="text/javascript" src="https://gel.github.io/search_index.en.js"></script>
+
+<script type="text/javascript" src="https://gel.github.io/book.js"></script>
+<script async
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+  </main>
+  <footer class="footer-page">
+    
+    
+    
+  </footer>
+  <script>
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
+      const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+      document.documentElement.setAttribute("data-theme", newTheme);
+      localStorage.setItem("theme", newTheme);
+      updateIcons(newTheme);
+
+      // Notify other scripts about the theme change
+      window.dispatchEvent(new CustomEvent("themeChanged", { detail: { theme: newTheme } }));
+    }
+
+    function updateIcons(theme) {
+      const lightIcons = document.querySelectorAll(".theme-icon-light");
+      const darkIcons = document.querySelectorAll(".theme-icon-dark");
+
+      if (theme === "dark") {
+        lightIcons.forEach(icon => icon.style.display = "none");
+        darkIcons.forEach(icon => icon.style.display = "inline-block");
+      } else {
+        lightIcons.forEach(icon => icon.style.display = "inline-block");
+        darkIcons.forEach(icon => icon.style.display = "none");
+      }
+    }
+
+    // Initial icon setup
+    document.addEventListener("DOMContentLoaded", () => {
+      updateIcons(document.documentElement.getAttribute("data-theme"));
+    });
+  </script>
+</body>
+
+</html>
