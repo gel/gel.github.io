@@ -253,3 +253,4 @@ Work through 10 senior/staff-level system design scenarios. Filter by topic, use
 - [Agent Orchestration](@/interviews/4-system-design/1_agent_orchestration.md)
 - [TinyURL & Streaming Median](@/interviews/4-system-design/2_tinyurl_and_median_stream.md)
 - [Design YouTube](@/interviews/4-system-design/3_design_youtube.md)
+- [Three Laws That Explain Why Software Organizations Break](@/blog/2026-12-24-three-laws-software-organizations-break.md)
